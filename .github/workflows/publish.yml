@@ -2,9 +2,9 @@ name: Publish to npm
 
 # Trusted publishing (keyless OIDC), following parsanol/parsanol-ts and
 # plurimath/plurimath-ts. Runs only on a v* tag or a manual dispatch from
-# main; never on push to main. Requires the package to be registered for
-# trusted publishing on npmjs.com (repository: mml-ts, workflow:
-# publish.yml) and package.json to drop "private": true.
+# main; never on push to main. Requires the package @plurimath/mml to be
+# registered for trusted publishing on npmjs.com (repository: mml-ts,
+# workflow: publish.yml).
 
 on:
   workflow_dispatch:
@@ -12,6 +12,7 @@ on:
       version:
         description: Package version to publish (must match package.json)
         required: true
+        default: "1.0.0"
   push:
     tags: ["v*"]
 
@@ -43,7 +44,7 @@ jobs:
           const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
           const requested = process.env.GITHUB_REF_TYPE === 'tag'
             ? process.env.GITHUB_REF_NAME.slice(1) : process.env.REQUESTED_VERSION;
-          assert.equal(pkg.name, '@plurimath/mml-ts');
+          assert.equal(pkg.name, '@plurimath/mml');
           assert.notEqual(pkg.private, true, 'package.json is private; drop "private" before publishing');
           assert.equal(requested, pkg.version, 'Requested version must match package.json');
           JS
