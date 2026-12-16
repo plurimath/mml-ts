@@ -8,20 +8,20 @@ const packed=JSON.parse(execFileSync("npm",["pack","--json","--pack-destination"
 const paths=packed.files.map(x=>x.path);
 if(paths.some(x=>/(^|\/)(AGENTS\.md|CLAUDE\.md|node_modules|test|\.codex-context)(\/|$)/.test(x)))throw new Error("unexpected package surface");
 const consumer=await mkdtemp(join(root,".build/consumer-"));
-await writeFile(join(consumer,"package.json"),JSON.stringify({private:true,type:"module",dependencies:{"@plurimath/mml-ts":`file:${join(root,".build/packages",packed.filename)}`}}));
+await writeFile(join(consumer,"package.json"),JSON.stringify({private:true,type:"module",dependencies:{"@plurimath/mml":`file:${join(root,".build/packages",packed.filename)}`}}));
 execFileSync("npm",["install","--cache",join(root,".build/npm-cache"),"--no-audit","--no-fund"],{cwd:consumer,stdio:"pipe",shell:process.platform==="win32"});
 await copyFile(join(root,"test/fixtures/xml-cases.json"),join(consumer,"cases.json"));
 await writeFile(join(consumer,"smoke.mjs"),`import {readFile} from "node:fs/promises";
 import assert from "node:assert/strict";
-import {parseMath,stringifyMath,parseMath4,stringifyMath4,v3,v4} from "@plurimath/mml-ts";
-import {readBundle,provenance} from "@plurimath/mml-ts/artifacts";
+import {parseMath,stringifyMath,parseMath4,stringifyMath4,v3,v4} from "@plurimath/mml";
+import {readBundle,provenance} from "@plurimath/mml/artifacts";
 const cases=JSON.parse(await readFile(new URL("./cases.json",import.meta.url),"utf8")).rows;
 for(const row of cases){const mod=row.version===3?v3:v4;const codec=mod.xml.CODECS["Mml::V"+row.version+"::"+row.model+"@mml_v"+row.version];const model=await codec.parse(row.input);const xml=await codec.stringify(model);assert.ok(xml.length);await codec.parse(xml);}
 for(const version of [3,4]){assert.equal(Object.keys(JSON.parse(await readBundle(version)).models).length,version===3?194:195);const text='<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>';assert.ok(await (version===3?stringifyMath(await parseMath(text)):stringifyMath4(await parseMath4(text))));}
 assert.equal((await provenance()).generatorCommit,"a05320c47c08be72131066c90da041cf0c687a83");
-console.log(JSON.stringify({cases:cases.length,node:process.version,package:"@plurimath/mml-ts"}));
+console.log(JSON.stringify({cases:cases.length,node:process.version,package:"@plurimath/mml"}));
 `);
-await writeFile(join(consumer,"types.ts"),`import {parseMath,stringifyMath,parseMath4,stringifyMath4} from "@plurimath/mml-ts";\nimport type {MathML3,MathML4} from "@plurimath/mml-ts";\nconst third:MathML3=await parseMath("<math/>");await stringifyMath(third);\nconst fourth:MathML4=await parseMath4("<math/>");await stringifyMath4(fourth);\n`);
+await writeFile(join(consumer,"types.ts"),`import {parseMath,stringifyMath,parseMath4,stringifyMath4} from "@plurimath/mml";\nimport type {MathML3,MathML4} from "@plurimath/mml";\nconst third:MathML3=await parseMath("<math/>");await stringifyMath(third);\nconst fourth:MathML4=await parseMath4("<math/>");await stringifyMath4(fourth);\n`);
 await writeFile(join(consumer,"tsconfig.json"),JSON.stringify({compilerOptions:{noEmit:true,strict:true,skipLibCheck:true,target:"ES2022",module:"NodeNext",lib:["ES2022","DOM"]},include:["types.ts"]}));
 execFileSync(process.execPath,[join(root,"node_modules/typescript/bin/tsc"),"-p",join(consumer,"tsconfig.json")],{cwd:consumer,stdio:"pipe",encoding:"utf8"});
 const output=execFileSync(process.execPath,[join(consumer,"smoke.mjs")],{cwd:consumer,encoding:"utf8"});

@@ -1,7 +1,6 @@
 {
-  "name": "@plurimath/mml-ts",
-  "version": "0.1.0-alpha.0",
-  "private": true,
+  "name": "@plurimath/mml",
+  "version": "1.0.0",
   "description": "Generated MathML 3 and 4 models and XML codecs backed by Moxml WASM",
   "type": "module",
   "license": "BSD-2-Clause",
